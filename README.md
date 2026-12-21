@@ -10,6 +10,8 @@ Adam An and Jean Paul Ngoboka
 
 ## Survey 2
 
+Conditions labeled `FINAL`, `NOUN`, `INDko`, `INDngo`, and `PTCP` in the paper are labeled `INDfinal`, `INDDP`, `INDko`, `INDngo`, and `PART` in these materials. (`IND` is short for *indicative*, often used in Bantu linguistics to indicate matrix clauses.)
+
 ### Survey design and `raw_anonymized_data.csv`
 
 `survey_2_design.md` contains survey questions as presented to participants and English translations. `survey_2_stimuli.md` contains stimuli used in Survey 2. `raw_anonymized_data.csv` contains data as exported from Qualtrics with identifying information removed. Note that in these files `CJ` experimental conditions are labeled with `0`. Other experimental condition names are consistent with the paper.

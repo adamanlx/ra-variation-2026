@@ -1,7 +1,5 @@
 # survey_2_stimuli.md
 
-Note that conditions labeled `CJ` in the paper are referred to as `0` here.
-
 | Stimulus code   | Text                                                       | Time          |
 |-----------------|------------------------------------------------------------|---------------|
 | FUT0INDDP1      | Abagore barya ibitoki.                                     | mu kanya      |
