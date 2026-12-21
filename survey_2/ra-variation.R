@@ -33,7 +33,7 @@ df_avg = df %>%
   summarize(WOULD_YOU_SAY_THIS = mean(WOULD_YOU_SAY_THIS),
             HAVE_YOU_HEARD_THIS = mean(HAVE_YOU_HEARD_THIS))
 
-### 5.3.1 Respondents
+### 4.3.1 Respondents
 
 # age, gender
 df %>% select(RESPONDENT_ID, AGE) %>% unique() %>% summary()
@@ -53,121 +53,9 @@ df %>%
   unique() %>%
   colSums()
 
-### 5.3.2 Demographic effects across the board
+### 4.3.2 Responses across morphosyntactic environments
 
-df %>%
-  group_by(RESPONDENT_ID) %>%
-  mutate(SCALED_WOULD_YOU_SAY_THIS = scale(WOULD_YOU_SAY_THIS)) %>%
-  ggplot(aes(AGE, WOULD_YOU_SAY_THIS, color=relevel(as_factor(GENDER), "female"))) +
-  geom_jitter() + geom_smooth(method="lm", se=TRUE) +
-  labs(x="age", y="acceptance score", color="gender") +
-  facet_wrap(~ MORPHEME) +
-  scale_color_manual(
-    values = c(
-      "male" = "#666",
-      "female" = "black"
-    )
-  )
-
-# todo: redo in emtrends?
-summary(
-  lmer(
-    WOULD_YOU_SAY_THIS
-    ~ AGE * GENDER * MORPHEME + (1 | TAM) + (1 | FRAME) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
-    data = df %>% filter(MORPHEME != "periphrastic")
-  )
-)
-
-summary(
-  lmer(
-    WOULD_YOU_SAY_THIS
-    ~ AGE * GENDER * relevel(MORPHEME, "ra") + (1 | TAM) + (1 | FRAME) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
-    data = df %>% filter(MORPHEME != "periphrastic")
-  )
-)
-
-summary(
-  lmer(
-    WOULD_YOU_SAY_THIS
-    ~ AGE * relevel(GENDER, "female") * MORPHEME + (1 | TAM) + (1 | FRAME) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
-    data = df %>% filter(MORPHEME != "periphrastic")
-  )
-)
-
-summary(
-  lmer(
-    WOULD_YOU_SAY_THIS
-    ~ AGE * relevel(GENDER, "female") * relevel(MORPHEME, "ra") + (1 | TAM) + (1 | FRAME) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
-    data = df %>% filter(MORPHEME != "periphrastic")
-  )
-)
-
-### 5.3.3 Demographic effects across morphosyntactic environments
-
-# just prog/fut negation
-summary(
-  lmer(
-    WOULD_YOU_SAY_THIS
-    ~ AGE * GENDER * MORPHEME + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
-    data = df %>%
-      filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
-  )
-)
-
-summary(
-  lmer(
-    WOULD_YOU_SAY_THIS
-    ~ AGE * GENDER * relevel(MORPHEME, "ra") + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
-    data = df %>%
-      filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
-  )
-)
-
-summary(
-  lmer(
-    WOULD_YOU_SAY_THIS
-    ~ AGE * relevel(GENDER, "female") * MORPHEME + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
-    data = df %>%
-      filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
-  )
-)
-
-summary(
-  lmer(
-    WOULD_YOU_SAY_THIS
-    ~ AGE * relevel(GENDER, "female") * relevel(MORPHEME, "ra") + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
-    data = df %>%
-      filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
-  )
-)
-
-df %>%
-  filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT")) %>%
-  group_by(RESPONDENT_ID) %>%
-  mutate(SCALED_WOULD_YOU_SAY_THIS = scale(WOULD_YOU_SAY_THIS)) %>%
-  ggplot(aes(AGE, WOULD_YOU_SAY_THIS, color=relevel(as_factor(GENDER), "female"))) +
-  geom_jitter() + geom_smooth(method="lm", se=TRUE) +
-  labs(x="age", y="rating", color="gender") +
-  facet_wrap(~ MORPHEME) +
-  scale_color_manual(
-    values = c(
-      "male" = "#666",
-      "female" = "black"
-    )
-  )
-
-# everywhere that ISN'T prog/fut negation
-summary(
-  lmer(
-    WOULD_YOU_SAY_THIS
-    ~ AGE * GENDER * MORPHEME + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
-    data = df %>%
-      filter(MORPHEME %in% c("ra", "CJ")) %>%
-      filter((FRAME == "NEG" & TAM %in% c("PROG", "FUT")) == FALSE)
-  )
-)
-
-### 5.3.4 Overall responses across morphosyntactic environments and task effects
+### 4.3.2.1 Self-reported usage across morphosyntactic environments
 
 df_means <- df_avg %>%
   group_by(TAM, MORPHEME, FRAME) %>%
@@ -240,7 +128,7 @@ df_avg %>%
   filter(CJ < 3, ra < 3, periphrastic < 3) %>%
   nrow()
 
-### 5.3.5 Awareness
+### 4.3.2.2 Awareness
 
 df %>%
   ggplot(aes(WOULD_YOU_SAY_THIS, HAVE_YOU_HEARD_THIS))+
@@ -262,3 +150,119 @@ df_avg %>%
   mutate(WOULD_YOU_SAY_THIS = 1) %>%
   summarize(COUNT = sum(WOULD_YOU_SAY_THIS)) %>%
   pivot_wider(names_from=FRAME, values_from=COUNT)
+
+### 4.3.3 Demographic effects
+
+### 4.3.3.1 Demographic effects across the board
+
+df %>%
+  group_by(RESPONDENT_ID) %>%
+  mutate(SCALED_WOULD_YOU_SAY_THIS = scale(WOULD_YOU_SAY_THIS)) %>%
+  ggplot(aes(AGE, WOULD_YOU_SAY_THIS, color=relevel(as_factor(GENDER), "female"))) +
+  geom_jitter() + geom_smooth(method="lm", se=TRUE) +
+  labs(x="age", y="acceptance score", color="gender") +
+  facet_wrap(~ MORPHEME) +
+  scale_color_manual(
+    values = c(
+      "male" = "#666",
+      "female" = "black"
+    )
+  )
+
+# todo: redo in emtrends?
+summary(
+  lmer(
+    WOULD_YOU_SAY_THIS
+    ~ AGE * GENDER * MORPHEME + (1 | TAM) + (1 | FRAME) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
+    data = df %>% filter(MORPHEME != "periphrastic")
+  )
+)
+
+summary(
+  lmer(
+    WOULD_YOU_SAY_THIS
+    ~ AGE * GENDER * relevel(MORPHEME, "ra") + (1 | TAM) + (1 | FRAME) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
+    data = df %>% filter(MORPHEME != "periphrastic")
+  )
+)
+
+summary(
+  lmer(
+    WOULD_YOU_SAY_THIS
+    ~ AGE * relevel(GENDER, "female") * MORPHEME + (1 | TAM) + (1 | FRAME) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
+    data = df %>% filter(MORPHEME != "periphrastic")
+  )
+)
+
+summary(
+  lmer(
+    WOULD_YOU_SAY_THIS
+    ~ AGE * relevel(GENDER, "female") * relevel(MORPHEME, "ra") + (1 | TAM) + (1 | FRAME) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
+    data = df %>% filter(MORPHEME != "periphrastic")
+  )
+)
+
+### 4.3.3.2 Demographic effects in PROG / FUT negation
+
+summary(
+  lmer(
+    WOULD_YOU_SAY_THIS
+    ~ AGE * GENDER * MORPHEME + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
+    data = df %>%
+      filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
+  )
+)
+
+summary(
+  lmer(
+    WOULD_YOU_SAY_THIS
+    ~ AGE * GENDER * relevel(MORPHEME, "ra") + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
+    data = df %>%
+      filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
+  )
+)
+
+summary(
+  lmer(
+    WOULD_YOU_SAY_THIS
+    ~ AGE * relevel(GENDER, "female") * MORPHEME + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
+    data = df %>%
+      filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
+  )
+)
+
+summary(
+  lmer(
+    WOULD_YOU_SAY_THIS
+    ~ AGE * relevel(GENDER, "female") * relevel(MORPHEME, "ra") + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
+    data = df %>%
+      filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
+  )
+)
+
+df %>%
+  filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT")) %>%
+  group_by(RESPONDENT_ID) %>%
+  mutate(SCALED_WOULD_YOU_SAY_THIS = scale(WOULD_YOU_SAY_THIS)) %>%
+  ggplot(aes(AGE, WOULD_YOU_SAY_THIS, color=relevel(as_factor(GENDER), "female"))) +
+  geom_jitter() + geom_smooth(method="lm", se=TRUE) +
+  labs(x="age", y="rating", color="gender") +
+  facet_wrap(~ MORPHEME) +
+  scale_color_manual(
+    values = c(
+      "male" = "#666",
+      "female" = "black"
+    )
+  )
+
+# everywhere that ISN'T prog/fut negation
+summary(
+  lmer(
+    WOULD_YOU_SAY_THIS
+    ~ AGE * GENDER * MORPHEME + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
+    data = df %>%
+      filter(MORPHEME %in% c("ra", "CJ")) %>%
+      filter((FRAME == "NEG" & TAM %in% c("PROG", "FUT")) == FALSE)
+  )
+)
+
