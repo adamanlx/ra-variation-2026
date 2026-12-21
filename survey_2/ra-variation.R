@@ -17,14 +17,17 @@ df <- read.csv('transformed_data.csv', header=T) %>%
   group_by(RESPONDENT_ID) %>%
   mutate(SCALED_WOULD_YOU_SAY_THIS = scale(WOULD_YOU_SAY_THIS)) %>%
   mutate(SCALED_AWARENESS = scale(HAVE_YOU_HEARD_THIS)) %>%
+  mutate(FRAME = ifelse(FRAME == "INDfinal", "FINAL", FRAME)) %>%
+  mutate(FRAME = ifelse(FRAME == "INDDP", "NOUN", FRAME)) %>%
+  mutate(FRAME = ifelse(FRAME == "INDko", "KO", FRAME)) %>%
+  mutate(FRAME = ifelse(FRAME == "INDngo", "NGO", FRAME)) %>%
   mutate(FRAME = ifelse(FRAME == "PART", "PTCP", FRAME)) %>%
   mutate(TAM = factor(TAM, levels=c("HAB", "PROG", "FUT"))) %>%
   mutate(FRAME = factor(FRAME, levels=c(
-    "INDfinal", "INDDP", "INDko", "INDngo", "NEG", "REL", "PTCP"
+    "FINAL", "NOUN", "KO", "NGO", "NEG", "REL", "PTCP"
   ))) %>%
-  mutate(MORPHEME = ifelse(MORPHEME == "0", "CJ", MORPHEME)) %>%
   mutate(MORPHEME = ifelse(MORPHEME == "p", "periphrastic", MORPHEME)) %>%
-  mutate(MORPHEME = factor(MORPHEME, levels=c("CJ", "ra", "periphrastic"))) %>%
+  mutate(MORPHEME = factor(MORPHEME, levels=c("0", "ra", "periphrastic"))) %>%
   mutate(GENDER = factor(GENDER, levels=c("male", "female")))
 
 # averaged within participant and condition
@@ -64,22 +67,22 @@ df_means <- df_avg %>%
     HAVE_YOU_HEARD_THIS = mean(HAVE_YOU_HEARD_THIS)) %>%
   mutate(TYPE = "mean")
 
-# ra- vs. CJ
+# ra- vs. ∅
 # (in order to generate the shaded quadrants seen in Figure 4, I
-# rendered this multiple times with different quadrants set to green
+# rendered this multiple times with different quadrants set to different colors
 # and then composited in image-editing software)
 rbind(df_avg, df_means) %>%
   filter(MORPHEME != "periphrastic") %>%
   select(-HAVE_YOU_HEARD_THIS) %>%
   pivot_wider(names_from=MORPHEME, values_from=WOULD_YOU_SAY_THIS) %>%
-  ggplot(aes(ra, CJ, color=TYPE)) + 
+  ggplot(aes(ra, `0`, color=TYPE)) + 
   geom_jitter(width=0.2, height=0.2, aes(shape=TYPE)) +
   facet_grid(TAM ~ FRAME, switch="y") +
   geom_hline(yintercept = 3) + geom_vline(xintercept = 3) +
-  annotate("rect", xmin=3, xmax=Inf, ymin=3, ymax=Inf, fill="#000", alpha=0.1) +
+  annotate("rect", xmin=3, xmax=Inf, ymin=3, ymax=Inf, fill="#000", alpha=0) +
   annotate("rect", xmin=3, xmax=Inf, ymin=3, ymax=-Inf, fill="#000", alpha=0.1) +
   annotate("rect", xmin=3, xmax=-Inf, ymin=3, ymax=Inf, fill="#000", alpha=0) +
-  labs(x = "score, ra-", y = "score, CJ") +
+  labs(x = "score, ra-", y = "score, 0") +
   scale_color_manual(
     values = c(
       "mean" = "black"
@@ -97,7 +100,7 @@ rbind(df_avg, df_means) %>%
 # periphrastic vs. preferred affixal strategy
 rbind(df_avg, df_means) %>%
   filter(TAM == "PROG") %>%
-  mutate(MORPHEME = ifelse(MORPHEME %in% c("ra", "CJ"), "affix", "periphrastic")) %>%
+  mutate(MORPHEME = ifelse(MORPHEME %in% c("ra", "0"), "affix", "periphrastic")) %>%
   group_by(RESPONDENT_ID, MORPHEME, FRAME, TYPE) %>%
   select(-TAM) %>%
   summarize(MAX_SCORE = max(WOULD_YOU_SAY_THIS)) %>%
@@ -125,7 +128,7 @@ df_avg %>%
   filter(TAM == "PROG", FRAME == "REL") %>%
   select(-c(HAVE_YOU_HEARD_THIS, FRAME)) %>%
   pivot_wider(names_from=MORPHEME, values_from=WOULD_YOU_SAY_THIS) %>%
-  filter(CJ < 3, ra < 3, periphrastic < 3) %>%
+  filter(`0` < 3, ra < 3, periphrastic < 3) %>%
   nrow()
 
 ### 4.3.2.2 Awareness
@@ -209,7 +212,7 @@ summary(
     WOULD_YOU_SAY_THIS
     ~ AGE * GENDER * MORPHEME + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
     data = df %>%
-      filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
+      filter(MORPHEME %in% c("ra", "0"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
   )
 )
 
@@ -218,7 +221,7 @@ summary(
     WOULD_YOU_SAY_THIS
     ~ AGE * GENDER * relevel(MORPHEME, "ra") + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
     data = df %>%
-      filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
+      filter(MORPHEME %in% c("ra", "0"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
   )
 )
 
@@ -227,7 +230,7 @@ summary(
     WOULD_YOU_SAY_THIS
     ~ AGE * relevel(GENDER, "female") * MORPHEME + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
     data = df %>%
-      filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
+      filter(MORPHEME %in% c("ra", "0"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
   )
 )
 
@@ -236,12 +239,12 @@ summary(
     WOULD_YOU_SAY_THIS
     ~ AGE * relevel(GENDER, "female") * relevel(MORPHEME, "ra") + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
     data = df %>%
-      filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
+      filter(MORPHEME %in% c("ra", "0"), FRAME == "NEG", TAM %in% c("PROG", "FUT"))
   )
 )
 
 df %>%
-  filter(MORPHEME %in% c("ra", "CJ"), FRAME == "NEG", TAM %in% c("PROG", "FUT")) %>%
+  filter(MORPHEME %in% c("ra", "0"), FRAME == "NEG", TAM %in% c("PROG", "FUT")) %>%
   group_by(RESPONDENT_ID) %>%
   mutate(SCALED_WOULD_YOU_SAY_THIS = scale(WOULD_YOU_SAY_THIS)) %>%
   ggplot(aes(AGE, WOULD_YOU_SAY_THIS, color=relevel(as_factor(GENDER), "female"))) +
@@ -261,7 +264,7 @@ summary(
     WOULD_YOU_SAY_THIS
     ~ AGE * GENDER * MORPHEME + (1 | TAM) + (1 | CONDITION_NAME) + (1 | RESPONDENT_ID),
     data = df %>%
-      filter(MORPHEME %in% c("ra", "CJ")) %>%
+      filter(MORPHEME %in% c("ra", "0")) %>%
       filter((FRAME == "NEG" & TAM %in% c("PROG", "FUT")) == FALSE)
   )
 )
